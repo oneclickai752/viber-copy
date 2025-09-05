@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>3D PC COPY &amp; PAST</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viber စာရင်း ပုံစံပြောင်းရန်</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { font-family: 'Padauk', sans-serif; }
+        textarea, .output-container { resize: vertical; }
+        pre { white-space: pre-wrap; word-break: break-all; }
+        /* Modal Styles */
+        .modal.hidden { display: none; }
+        /* Copied Card Style */
+        .copied-card {
+            background-color: #f0fff4; /* A light green background */
+            border-color: #9ae6b4; /* A darker green border */
+        }
+        /* START: Styles for Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #4A5568;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4A5568;
+        }
+        /* END: Styles for Toggle Switch */
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl mx-auto p-6 md:p-8 bg-white rounded-2xl shadow-lg relative">
+        
+        <!-- START: Icons Container -->
+        <div class="absolute top-4 right-4 flex flex-col space-y-2 z-10">
+            <!-- Settings Icon and Menu -->
+            <div id="settingsContainer" class="relative">
+                <button id="settingsBtn" class="text-gray-500 hover:text-gray-800 focus:outline-none">
+                    <i class="fas fa-cog text-xl"></i>
+                </button>
+                <div id="settingsMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-20">
+                    <div class="px-4 py-2 flex items-center justify-between">
+                        <span class="text-sm text-gray-700">Auto-Paste</span>
+                        <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="autoToggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer" checked/>
+                            <label for="autoToggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                    </div>
+                    <button id="clearAllBtn" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">Clear All</button>
+                </div>
+            </div>
+             <!-- Calendar Icon -->
+            <button id="calendarBtn" class="text-gray-500 hover:text-gray-800 focus:outline-none">
+                <i class="fas fa-calendar-alt text-xl"></i>
+            </button>
+        </div>
+        <!-- END: Icons Container -->
+
+        <div class="text-center mb-6">
+            <!-- START: Changed Title -->
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800">3D PC COPY & PAST</h1>
+            <!-- END: Changed Title -->
+            <p id="instructionText" class="text-gray-500 mt-2">Viber မှ စာရင်းကော်ပီကူးပြီး ဤစာမျက်နှာကို ပြန်ကြည့်လိုက်ပါ။</p>
+        </div>
+        
+        <div id="manualPasteContainer" class="mb-4 hidden">
+             <button id="pasteBtn" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out transform hover:scale-105 flex items-center justify-center space-x-2">
+                <i class="fas fa-paste"></i>
+                <span>PAST</span>
+            </button>
+        </div>
+        
+        <div id="dateFilterContainer" class="hidden mb-4 p-2 bg-gray-100 rounded-lg sm:flex items-center justify-between space-y-2 sm:space-y-0">
+            <div class="flex items-center space-x-2">
+                <label for="dateFilter" class="text-sm font-medium">ရက်စွဲရွေးပါ:</label>
+                <input type="date" id="dateFilter" class="border-gray-300 rounded-md shadow-sm p-1 text-sm">
+            </div>
+            <button id="resetFilterBtn" class="text-sm text-blue-600 hover:underline font-semibold">အားလုံးပြရန်</button>
+        </div>
+
+        <div class="mb-4">
+             <label for="outputContainer" class="block text-sm font-medium text-gray-700 mb-2">ရလဒ်ဖိုင်များ</label>
+             <div id="outputContainer" class="output-container w-full p-3 border border-gray-300 rounded-lg bg-gray-50 h-96 overflow-y-auto space-y-4">
+                <div id="placeholder" class="text-center text-gray-400 h-full flex items-center justify-center">ဤနေရာတွင် ရလဒ်ဖိုင်များ ပေါ်လာပါမည်</div>
+             </div>
+        </div>
+
+        <!-- START: Totals Display Area -->
+        <div id="totalsContainer" class="mt-4 pt-4 border-t text-right space-y-1">
+            <!-- Totals will be injected here by JS -->
+        </div>
+        <!-- END: Totals Display Area -->
+
+        <div class="relative h-8">
+             <div id="copy-message" class="absolute bottom-0 w-full flex justify-center opacity-0 transition-opacity duration-300">
+                <span class="bg-gray-800 text-white text-sm rounded-md px-3 py-1">စာရင်းကို ကော်ပီကူးပြီးပါပြီ!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="editModal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-md">
+            <h2 id="modalTitle" class="text-xl font-bold mb-4">File အချက်အလက်</h2>
+            <textarea id="modalTextarea" rows="10" class="w-full p-2 border rounded font-mono text-sm focus:ring-2 focus:ring-blue-500"></textarea>
+            <div class="mt-4 flex justify-end space-x-2">
+                <button id="modalCloseBtn" class="bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-400">ပိတ်မည်</button>
+                <button id="modalSaveBtn" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">သိမ်းမည်</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="clearConfirmModal" class="modal fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center">
+            <h2 class="text-xl font-bold mb-4">အတည်ပြုပါ</h2>
+            <p class="text-gray-700 mb-6">File စာရင်းများအားလုံးကို ဖျက်မည်မှာသေချာပါသလား?</p>
+            <div class="flex justify-center space-x-4">
+                <button id="cancelClearBtn" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg hover:bg-gray-400">မလုပ်ပါ</button>
+                <button id="confirmClearBtn" class="bg-red-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-red-700">ဖျက်မည်</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const outputContainer = document.getElementById('outputContainer');
+        const copyMessage = document.getElementById('copy-message');
+        const placeholder = document.getElementById('placeholder');
+        const editModal = document.getElementById('editModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalTextarea = document.getElementById('modalTextarea');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const modalSaveBtn = document.getElementById('modalSaveBtn');
+        
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsMenu = document.getElementById('settingsMenu');
+        const autoToggle = document.getElementById('autoToggle');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const manualPasteContainer = document.getElementById('manualPasteContainer');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const instructionText = document.getElementById('instructionText');
+        const clearConfirmModal = document.getElementById('clearConfirmModal');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+        
+        const calendarBtn = document.getElementById('calendarBtn');
+        const dateFilterContainer = document.getElementById('dateFilterContainer');
+        const dateFilter = document.getElementById('dateFilter');
+        const resetFilterBtn = document.getElementById('resetFilterBtn');
+        
+        // START: New element for Totals Display
+        const totalsContainer = document.getElementById('totalsContainer');
+        // END: New element for Totals Display
+
+        // State variables
+        let fileCounter = 0;
+        let currentEditingFileId = null;
+        let lastClipboardText = '';
+        const APP_STORAGE_KEY = 'viberFormatterData';
+
+        // --- Core Application Logic ---
+        
+        // START: Data Persistence Functions
+        function saveState() {
+            const filesData = [];
+            const allFiles = outputContainer.querySelectorAll('.file-card');
+            allFiles.forEach(card => {
+                filesData.push({
+                    id: card.id,
+                    fileNum: parseInt(card.querySelector('h3').textContent.replace('File ', '')),
+                    originalText: card.dataset.originalText,
+                    creationDate: card.dataset.creationDate,
+                    fullDateTime: card.querySelector('.text-xs').textContent,
+                    isCopied: card.classList.contains('copied-card')
+                });
+            });
+            localStorage.setItem(APP_STORAGE_KEY, JSON.stringify({ files: filesData, counter: fileCounter }));
+        }
+
+        function loadState() {
+            const savedData = localStorage.getItem(APP_STORAGE_KEY);
+            if (savedData) {
+                const { files, counter } = JSON.parse(savedData);
+                if (files && files.length > 0) {
+                    outputContainer.innerHTML = ''; // Clear placeholder
+                    files.forEach(fileData => {
+                        try {
+                            const originalText = decodeURIComponent(escape(atob(fileData.originalText)));
+                            createFileCard(originalText, fileData.fileNum, fileData.fullDateTime, fileData.creationDate, fileData.isCopied);
+                        } catch (e) {
+                            console.error("Failed to decode original text for a file:", e);
+                        }
+                    });
+                    fileCounter = counter || Math.max(...files.map(f => f.fileNum));
+                }
+            }
+            updateTotals();
+        }
+        // END: Data Persistence Functions
+
+        // --- Clipboard Paste Handler ---
+        const handlePaste = async (allowDuplicates = false) => {
+             try {
+                const text = await navigator.clipboard.readText();
+                // For auto-paste, check against last clipboard to avoid re-pasting on every focus
+                if (text && (allowDuplicates || text !== lastClipboardText)) {
+                    lastClipboardText = text;
+                    processAndCreateFile(text, allowDuplicates);
+                }
+            } catch (err) {
+                console.error('Failed to read clipboard contents: ', err);
+            }
+        };
+
+        window.addEventListener('focus', () => {
+            if (autoToggle.checked) {
+                handlePaste(false);
+            }
+        });
+        pasteBtn.addEventListener('click', () => handlePaste(true));
+        
+        // --- Settings Menu & Other Controls ---
+        settingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            settingsMenu.classList.toggle('hidden');
+        });
+        window.addEventListener('click', (e) => {
+            if (!settingsMenu.classList.contains('hidden') && !settingsMenu.contains(e.target)) {
+                settingsMenu.classList.add('hidden');
+            }
+        });
+
+        autoToggle.addEventListener('change', () => {
+            const isAuto = autoToggle.checked;
+            manualPasteContainer.classList.toggle('hidden', isAuto);
+            instructionText.textContent = isAuto 
+                ? 'Viber မှ စာရင်းကော်ပီကူးပြီး ဤစာမျက်နှာကို ပြန်ကြည့်လိုက်ပါ။'
+                : 'Clipboard မှစာရင်းကို တိုက်ရိုက်ထည့်ရန် "PAST" ကိုနှိပ်ပါ။';
+        });
+
+        clearAllBtn.addEventListener('click', () => {
+            clearConfirmModal.classList.add('flex');
+            clearConfirmModal.classList.remove('hidden');
+            settingsMenu.classList.add('hidden');
+        });
+
+        cancelClearBtn.addEventListener('click', () => clearConfirmModal.classList.remove('flex'));
+        confirmClearBtn.addEventListener('click', () => {
+            outputContainer.innerHTML = '';
+            const placeholderDiv = document.createElement('div');
+            placeholderDiv.id = 'placeholder';
+            placeholderDiv.className = 'text-center text-gray-400 h-full flex items-center justify-center';
+            placeholderDiv.textContent = 'ဤနေရာတွင် ရလဒ်ဖိုင်များ ပေါ်လာပါမည်';
+            outputContainer.appendChild(placeholderDiv);
+            fileCounter = 0;
+            lastClipboardText = '';
+            localStorage.removeItem(APP_STORAGE_KEY); // Clear storage
+            updateTotals();
+            clearConfirmModal.classList.add('hidden');
+            clearConfirmModal.classList.remove('flex');
+        });
+        
+        calendarBtn.addEventListener('click', () => dateFilterContainer.classList.toggle('hidden'));
+        dateFilter.addEventListener('change', () => {
+            const selectedDate = dateFilter.value;
+            const allFiles = outputContainer.querySelectorAll('.file-card');
+            let found = false;
+            allFiles.forEach(file => {
+                const isVisible = !selectedDate || file.dataset.creationDate === selectedDate;
+                file.style.display = isVisible ? 'block' : 'none';
+                if(isVisible) found = true;
+            });
+            const placeholder = document.getElementById('placeholder');
+            if (placeholder) placeholder.style.display = found ? 'none' : 'flex';
+            updateTotals();
+        });
+
+        resetFilterBtn.addEventListener('click', () => {
+            dateFilter.value = '';
+            const allFiles = outputContainer.querySelectorAll('.file-card');
+            allFiles.forEach(file => file.style.display = 'block');
+            const placeholder = document.getElementById('placeholder');
+            if (placeholder) placeholder.style.display = allFiles.length > 0 ? 'none' : 'flex';
+            updateTotals();
+        });
+        
+        // START: New/Updated Function to calculate and display totals
+        function updateTotals() {
+            const allFiles = outputContainer.querySelectorAll('.file-card');
+            const visibleFiles = Array.from(allFiles).filter(f => f.style.display !== 'none');
+            
+            let grandTotal = 0;
+            allFiles.forEach(file => {
+                const totalText = file.querySelector('.total-display').textContent.replace(/Total:|,/g, '').trim();
+                grandTotal += parseInt(totalText, 10) || 0;
+            });
+            
+            const isFiltered = dateFilter.value !== '';
+            let totalsHTML = `<p class="font-semibold text-gray-800">စုစုပေါင်း Total: ${grandTotal.toLocaleString()}</p>`;
+
+            if (isFiltered) {
+                let dailyTotal = 0;
+                visibleFiles.forEach(file => {
+                     const totalText = file.querySelector('.total-display').textContent.replace(/Total:|,/g, '').trim();
+                     dailyTotal += parseInt(totalText, 10) || 0;
+                });
+                totalsHTML += `<p class="font-semibold text-blue-600">ရွေးချယ်ထားသောရက် Total: ${dailyTotal.toLocaleString()}</p>`;
+            }
+            totalsContainer.innerHTML = totalsHTML;
+        }
+        // END: New/Updated Function to calculate and display totals
+
+        function getPermutations(str) {
+            if (str.length <= 1) return [str];
+            const permutations = new Set();
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                const remainingChars = str.slice(0, i) + str.slice(i + 1);
+                for (const permutation of getPermutations(remainingChars)) {
+                    permutations.add(char + permutation);
+                }
+            }
+            return Array.from(permutations);
+        }
+
+        function processAndCreateFile(text, allowDuplicates = false) {
+            const lines = text.split('\n');
+            const results = [];
+            let totalAmount = 0;
+
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+                const rMatchWithEqual = trimmedLine.match(/^(\d+)\s*[=-]\s*([\d,]+)[Rr]([\d,]+)$/);
+                const rMatchSimple = trimmedLine.match(/^(\d+)[Rr]([\d,]+)$/);
+                const simpleMatch = trimmedLine.match(/^(\d+)\s*[=-]\s*([\d,]+)$/);
+
+                if (rMatchWithEqual) {
+                    const numberStr = rMatchWithEqual[1];
+                    const amount1Str = rMatchWithEqual[2].replace(/,/g, '');
+                    const amount2Str = rMatchWithEqual[3].replace(/,/g, '');
+                    const amount1 = parseInt(amount1Str, 10);
+                    const amount2 = parseInt(amount2Str, 10);
+
+                    if (!isNaN(amount1) && !isNaN(amount2)) {
+                        getPermutations(numberStr).forEach((p) => {
+                            if (p === numberStr) {
+                                results.push(`${p}=${amount1Str}`); totalAmount += amount1;
+                            } else {
+                                results.push(`${p}=${amount2Str}`); totalAmount += amount2;
+                            }
+                        });
+                    }
+                } else if (rMatchSimple) {
+                    const numberStr = rMatchSimple[1];
+                    const amountStr = rMatchSimple[2].replace(/,/g, '');
+                    const amount = parseInt(amountStr, 10);
+
+                    if (!isNaN(amount)) {
+                        getPermutations(numberStr).forEach(p => {
+                            results.push(`${p}=${amountStr}`); totalAmount += amount;
+                        });
+                    }
+                } else if (simpleMatch) {
+                    const number = simpleMatch[1];
+                    const amountStr = simpleMatch[2].replace(/,/g, '');
+                    const amount = parseInt(amountStr, 10);
+                    if (!isNaN(amount)) {
+                         results.push(`${number}=${amountStr}`); totalAmount += amount;
+                    }
+                }
+            });
+
+            if (results.length === 0) return;
+            
+            const cleanResultsText = results.join('\n');
+            const signature = cleanResultsText + '|' + totalAmount;
+            
+            if (!allowDuplicates) {
+                const existingSignatures = Array.from(outputContainer.querySelectorAll('.file-card')).map(card => card.dataset.signature);
+                if (existingSignatures.includes(signature)) {
+                    return; 
+                }
+            }
+            
+            fileCounter++;
+            const now = new Date();
+            const creationDate = now.toISOString().split('T')[0];
+            const formattedDateTime = `${now.toLocaleDateString('en-GB')} ${now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+            
+            createFileCard(text, fileCounter, formattedDateTime, creationDate, false);
+            saveState();
+            updateTotals();
+        }
+
+        // START: New Function to abstract card creation
+        function createFileCard(originalText, number, dateTime, date, isCopied) {
+            const placeholder = document.getElementById('placeholder');
+            if(placeholder) placeholder.style.display = 'none';
+
+            const lines = originalText.split('\n');
+            let results = [];
+            let totalAmount = 0;
+            // Re-run processing logic to get calculated values
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+                const rMatchWithEqual = trimmedLine.match(/^(\d+)\s*[=-]\s*([\d,]+)[Rr]([\d,]+)$/);
+                const rMatchSimple = trimmedLine.match(/^(\d+)[Rr]([\d,]+)$/);
+                const simpleMatch = trimmedLine.match(/^(\d+)\s*[=-]\s*([\d,]+)$/);
+                if (rMatchWithEqual) {
+                    const [_, num, am1, am2] = rMatchWithEqual;
+                    const amount1 = parseInt(am1.replace(/,/g, ''));
+                    const amount2 = parseInt(am2.replace(/,/g, ''));
+                    if (!isNaN(amount1) && !isNaN(amount2)) getPermutations(num).forEach(p => p === num ? (results.push(`${p}=${am1.replace(/,/g, '')}`), totalAmount+=amount1) : (results.push(`${p}=${am2.replace(/,/g, '')}`), totalAmount+=amount2));
+                } else if (rMatchSimple) {
+                    const [_, num, am] = rMatchSimple;
+                    const amount = parseInt(am.replace(/,/g, ''));
+                    if(!isNaN(amount)) getPermutations(num).forEach(p => { results.push(`${p}=${am.replace(/,/g, '')}`); totalAmount+=amount; });
+                } else if (simpleMatch) {
+                    const [_, num, am] = simpleMatch;
+                    const amount = parseInt(am.replace(/,/g, ''));
+                    if(!isNaN(amount)) { results.push(`${num}=${am.replace(/,/g, '')}`); totalAmount+=amount; }
+                }
+            });
+
+            const cleanResultsText = results.join('\n');
+            const signature = cleanResultsText + '|' + totalAmount;
+            const formattedTotal = totalAmount.toLocaleString('en-US');
+            const encodedOriginalText = btoa(unescape(encodeURIComponent(originalText)));
+
+            const fileCardHTML = `
+                <div id="file-card-${number}" class="file-card bg-white p-3 rounded-lg shadow border border-gray-200 ${isCopied ? 'copied-card':''}" 
+                     data-original-text="${encodedOriginalText}" data-creation-date="${date}" data-signature="${signature}">
+                    <div class="flex justify-between items-center mb-2 pb-2 border-b">
+                        <h3 class="font-bold text-gray-800">File ${number}</h3>
+                        <span class="text-xs text-gray-500">${dateTime}</span>
+                    </div>
+                    <pre class="bg-gray-100 p-2 rounded text-sm font-mono max-h-40 overflow-y-auto">${cleanResultsText}</pre>
+                    <div class="mt-2 pt-2 border-t flex justify-between items-center">
+                        <span class="font-semibold text-sm total-display">Total: ${formattedTotal}</span>
+                        <div class="flex items-center space-x-1">
+                            <button class="action-btn view-original-btn" title="မူရင်းစာရင်းကြည့်ရန်"><i class="fas fa-file-lines text-gray-500"></i></button>
+                            <button class="action-btn view-btn" title="ကြည့်ရန်"><i class="fas fa-eye text-blue-500"></i></button>
+                            <button class="action-btn edit-btn" title="ပြင်ရန်"><i class="fas fa-edit text-yellow-500"></i></button>
+                            <button class="action-btn delete-btn" title="ဖျက်ရန်"><i class="fas fa-trash-alt text-red-500"></i></button>
+                            <button class="copy-file-btn bg-green-600 text-white px-3 py-1 rounded-md text-xs hover:bg-green-700"
+                                data-copy-text="${cleanResultsText.replace(/"/g, '&quot;')}">Copy List</button>
+                        </div>
+                    </div>
+                </div>`;
+            outputContainer.insertAdjacentHTML('afterbegin', fileCardHTML);
+        }
+        // END: New Function to abstract card creation
+
+        outputContainer.addEventListener('click', (event) => {
+            const button = event.target.closest('button');
+            if (!button) return;
+
+            const card = button.closest('.file-card');
+
+            if (button.classList.contains('copy-file-btn')) {
+                copyCardList(button, card);
+            } else if (button.classList.contains('delete-btn')) {
+                card.remove();
+                if (outputContainer.querySelectorAll('.file-card').length === 0) { 
+                    const placeholder = document.getElementById('placeholder');
+                    if (placeholder) placeholder.style.display = 'flex';
+                }
+                saveState();
+                updateTotals();
+            } else if (button.classList.contains('view-btn')) {
+                openModal(card, 'view');
+            } else if (button.classList.contains('edit-btn')) {
+                openModal(card, 'edit');
+            } else if (button.classList.contains('view-original-btn')) {
+                openModal(card, 'original');
+            }
+        });
+
+        function copyCardList(button, card) {
+            navigator.clipboard.writeText(button.dataset.copyText).then(() => {
+                copyMessage.classList.remove('opacity-0');
+                card.classList.add('copied-card');
+                setTimeout(() => copyMessage.classList.add('opacity-0'), 2000);
+                saveState(); // Save copied state
+            });
+        }
+
+        function openModal(card, mode) {
+            currentEditingFileId = card.id;
+            editModal.dataset.mode = mode; // Store mode
+            const fileTitle = card.querySelector('h3').textContent;
+            
+            let content, isEditable, titlePrefix;
+
+            switch(mode) {
+                // START: Modified case for 'original' to be editable
+                case 'original':
+                    content = decodeURIComponent(escape(atob(card.dataset.originalText)));
+                    isEditable = true;
+                    titlePrefix = 'မူရင်းစာရင်း';
+                    break;
+                // END: Modified case
+                case 'edit':
+                    content = card.querySelector('pre').textContent;
+                    isEditable = true;
+                    titlePrefix = 'ပြင်ရန်';
+                    break;
+                default: // 'view'
+                    content = card.querySelector('pre').textContent;
+                    isEditable = false;
+                    titlePrefix = 'ကြည့်ရန်';
+                    break;
+            }
+            
+            modalTitle.textContent = `${titlePrefix} - ${fileTitle}`;
+            modalTextarea.value = content;
+            modalTextarea.readOnly = !isEditable;
+            modalSaveBtn.style.display = isEditable ? 'block' : 'none';
+            editModal.classList.add('flex');
+            editModal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+            currentEditingFileId = null;
+        }
+
+        modalCloseBtn.addEventListener('click', closeModal);
+
+        modalSaveBtn.addEventListener('click', () => {
+            if (!currentEditingFileId) return;
+            const card = document.getElementById(currentEditingFileId);
+            const newText = modalTextarea.value;
+            
+            // START: Modified save logic to handle 'original' mode
+            if (editModal.dataset.mode === 'original') {
+                const fileNum = parseInt(card.querySelector('h3').textContent.replace('File ', ''));
+                const dateTime = card.querySelector('.text-xs').textContent;
+                const creationDate = card.dataset.creationDate;
+                card.remove(); // Remove old card
+                createFileCard(newText, fileNum, dateTime, creationDate, false); // Re-create with new original text
+            } else { // 'edit' mode for processed list
+                const lines = newText.split('\n');
+                let results = [];
+                let totalAmount = 0;
+                lines.forEach(line => {
+                    const match = line.trim().match(/^(\d+)=([\d,]+)$/);
+                    if(match) {
+                        results.push(line.trim());
+                        totalAmount += parseInt(match[2].replace(/,/g, ''), 10);
+                    }
+                });
+                const cleanResultsText = results.join('\n');
+                card.querySelector('pre').textContent = cleanResultsText;
+                card.querySelector('.total-display').textContent = `Total: ${totalAmount.toLocaleString()}`;
+                card.querySelector('.copy-file-btn').dataset.copyText = cleanResultsText.replace(/"/g, '&quot;');
+                card.dataset.signature = cleanResultsText + '|' + totalAmount;
+            }
+            // END: Modified save logic
+
+            saveState();
+            updateTotals();
+            closeModal();
+        });
+
+        // Load saved data on initial start
+        document.addEventListener('DOMContentLoaded', loadState);
+
+    </script>
+
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
